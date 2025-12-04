@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望数据分析处理系统 - 数据仓库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 头部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .header a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* 侧边导航 */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+        }
+        
+        .sidebar a {
+            display: block;
+            padding: 15px 30px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar a:hover {
+            background-color: #f0f2f5;
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+        
+        .sidebar a.active {
+            background-color: #e8eaf6;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        /* 筛选区域 */
+        .filter-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .filter-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-form input,
+        .filter-form select {
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-form input:focus,
+        .filter-form select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .filter-form button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* 结果区域 */
+        .results-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .results-header h2 {
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .results-stats {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 结果表格 */
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+        
+        .results-table thead {
+            background-color: #f5f7fa;
+            position: sticky;
+            top: 0;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e1e5e9;
+        }
+        
+        .results-table th {
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+        }
+        
+        .results-table tbody tr:hover {
+            background-color: #f9fafc;
+        }
+        
+        .results-table .title {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .results-table .title a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .results-table .title a:hover {
+            text-decoration: underline;
+        }
+        
+        .results-table .link {
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #4caf50;
+            font-size: 13px;
+        }
+        
+        .results-table .abstract {
+            max-width: 400px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .results-table .date {
+            white-space: nowrap;
+            color: #999;
+            font-size: 13px;
+        }
+        
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .pagination button {
+            padding: 8px 15px;
+            border: 1px solid #e1e5e9;
+            background-color: white;
+            color: #666;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background-color: #f0f2f5;
+            color: #667eea;
+        }
+        
+        .pagination button.active {
+            background-color: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .sidebar a {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .sidebar a:hover,
+            .sidebar a.active {
+                border-left: none;
+                border-bottom-color: #667eea;
+            }
+            
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .results-table {
+                font-size: 13px;
+            }
+            
+            .results-table th,
+            .results-table td {
+                padding: 10px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>智能瞭望数据分析处理系统</h1>
+        <div class="user-info">
+            <span>欢迎, {{ session['username'] }}</span>
+            <a href="{{ url_for('logout') }}">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <a href="{{ url_for('dashboard') }}">搜索分析</a>
+            <a href="{{ url_for('data_warehouse') }}" class="active">数据仓库</a>
+            <a href="#">AI报告生成</a>
+            <a href="#">系统设置</a>
+        </div>
+        
+        <div class="main-content">
+            <!-- 筛选区域 -->
+            <div class="filter-section">
+            <h2>数据筛选</h2>
+            <form class="filter-form" method="GET">
+                <input type="text" name="keyword" placeholder="关键字检索..." value="{{ request.args.get('keyword', '') }}">
+                <select name="date_filter">
+                    <option value="" {{ 'selected' if request.args.get('date_filter') == '' else '' }}>所有日期</option>
+                    <option value="today" {{ 'selected' if request.args.get('date_filter') == 'today' else '' }}>今天</option>
+                    <option value="yesterday" {{ 'selected' if request.args.get('date_filter') == 'yesterday' else '' }}>昨天</option>
+                    <option value="week" {{ 'selected' if request.args.get('date_filter') == 'week' else '' }}>近一周</option>
+                    <option value="month" {{ 'selected' if request.args.get('date_filter') == 'month' else '' }}>近一个月</option>
+                    <option value="specific" {{ 'selected' if request.args.get('date_filter') == 'specific' else '' }}>具体日期</option>
+                </select>
+                <input type="date" name="specific_date" value="{{ request.args.get('specific_date', '') }}" style="{{ 'display: inline-block;' if request.args.get('date_filter') == 'specific' else 'display: none;' }}">
+                <button type="submit">筛选</button>
+                <button type="button" onclick="window.location.href='{{ url_for('data_warehouse') }}'">重置</button>
+                <button type="button" id="depth-crawl-btn" class="btn btn-primary">二次深度抓取</button>
+            </form>
+        </div>
+            
+            <!-- 结果区域 -->
+            <div class="results-section">
+                <div class="results-header">
+                    <h2>数据仓库</h2>
+                    <div class="results-stats">共 {{ total_results }} 条记录</div>
+                </div>
+                
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" id="select-all"></th>
+                            <th>ID</th>
+                            <th>关键字</th>
+                            <th>标题</th>
+                            <th>链接</th>
+                            <th>摘要</th>
+                            <th>日期</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in results %}
+                        <tr>
+                            <td><input type="checkbox" class="row-select" data-id="{{ result.id }}"></td>
+                            <td>{{ result.id }}</td>
+                            <td>{{ result.keyword }}</td>
+                            <td class="title">
+                                <a href="{{ result.link }}" target="_blank">{{ result.title }}</a>
+                            </td>
+                            <td class="link">{{ result.link }}</td>
+                            <td class="abstract">{{ result.abstract }}</td>
+                            <td class="date">{{ result.created_at }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 30px; color: #999;">
+                                暂无数据
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- 分页 -->
+                {% if total_pages > 1 %}
+                <div class="pagination">
+                    <button {% if page == 1 %}disabled{% endif %} onclick="window.location.href='?page={{ page - 1 }}{% if request.args.get('keyword') %}&keyword={{ request.args.get('keyword') }}{% endif %}{% if request.args.get('date_filter') %}&date_filter={{ request.args.get('date_filter') }}{% endif %}'">
+                        上一页
+                    </button>
+                    
+                    {% for p in range(1, total_pages + 1) %}
+                    <button {% if p == page %}class="active"{% endif %} onclick="window.location.href='?page={{ p }}{% if request.args.get('keyword') %}&keyword={{ request.args.get('keyword') }}{% endif %}{% if request.args.get('date_filter') %}&date_filter={{ request.args.get('date_filter') }}{% endif %}'">
+                        {{ p }}
+                    </button>
+                    {% endfor %}
+                    
+                    <button {% if page == total_pages %}disabled{% endif %} onclick="window.location.href='?page={{ page + 1 }}{% if request.args.get('keyword') %}&keyword={{ request.args.get('keyword') }}{% endif %}{% if request.args.get('date_filter') %}&date_filter={{ request.args.get('date_filter') }}{% endif %}'">
+                        下一页
+                    </button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+        <script>
+            // 全选/取消全选功能
+            document.getElementById('select-all').addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.row-select');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+
+            // 日期选择器动态显示
+            const dateFilterSelect = document.querySelector('select[name="date_filter"]');
+            const specificDateInput = document.querySelector('input[name="specific_date"]');
+            
+            dateFilterSelect.addEventListener('change', function() {
+                if (this.value === 'specific') {
+                    specificDateInput.style.display = 'inline-block';
+                } else {
+                    specificDateInput.style.display = 'none';
+                    specificDateInput.value = '';
+                }
+            });
+
+            // 二次深度抓取功能
+            document.getElementById('depth-crawl-btn').addEventListener('click', function() {
+                const selectedIds = [];
+                const checkboxes = document.querySelectorAll('.row-select:checked');
+                
+                checkboxes.forEach(checkbox => {
+                    selectedIds.push(parseInt(checkbox.dataset.id));
+                });
+                
+                if (selectedIds.length === 0) {
+                    alert('请选择要进行深度抓取的链接');
+                    return;
+                }
+                
+                const button = this;
+                const originalText = button.textContent;
+                button.textContent = '抓取中...';
+                button.disabled = true;
+                
+                fetch('/api/depth_crawl', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        selected_ids: selectedIds
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`深度抓取完成！共抓取 ${data.crawled_count} 个链接`);
+                        // 刷新页面以显示最新数据
+                        window.location.reload();
+                    } else {
+                        alert(`深度抓取失败: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    alert('深度抓取时发生错误: ' + error.message);
+                })
+                .finally(() => {
+                    button.textContent = originalText;
+                    button.disabled = false;
+                });
+            });
+        </script>
+</body>
+</html>

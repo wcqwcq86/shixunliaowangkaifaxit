@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能瞭望数据分析处理系统 - 后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        /* 头部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .header a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .header a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* 侧边导航 */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.05);
+            padding: 20px 0;
+        }
+        
+        .sidebar a {
+            display: block;
+            padding: 15px 30px;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar a:hover {
+            background-color: #f0f2f5;
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+        
+        .sidebar a.active {
+            background-color: #e8eaf6;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        /* 搜索区域 */
+        .search-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+        
+        .search-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-form input {
+            flex: 1;
+            min-width: 300px;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-form button {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* 结果区域 */
+        .results-section {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .results-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .results-stats {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .btn-save {
+            padding: 10px 20px;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-save:hover {
+            background-color: #45a049;
+        }
+        
+        /* 操作按钮容器 */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* 通用按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        /* 主要按钮样式 */
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        /* 成功按钮样式 */
+        .btn-success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #45a049;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+        }
+        
+        /* 结果列表 */
+        .results-list {
+            list-style: none;
+        }
+        
+        .result-item {
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .result-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .result-item input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        
+        .result-content {
+            margin-left: 30px;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .result-title a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+        
+        .result-link {
+            color: #4caf50;
+            font-size: 14px;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+        
+        .result-abstract {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+        }
+        
+        .result-cover {
+            max-width: 100px;
+            max-height: 100px;
+            border-radius: 5px;
+            object-fit: cover;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+            }
+            
+            .sidebar a {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .sidebar a:hover,
+            .sidebar a.active {
+                border-left: none;
+                border-bottom-color: #667eea;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-form input {
+                min-width: auto;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+        
+        /* 加载状态 */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>智能瞭望数据分析处理系统</h1>
+        <div class="user-info">
+            <span>欢迎, {{ session['username'] }}</span>
+            <a href="{{ url_for('logout') }}">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="sidebar">
+            <a href="{{ url_for('dashboard') }}" class="active">搜索分析</a>
+            <a href="{{ url_for('data_warehouse') }}">数据仓库</a>
+            <a href="#">AI报告生成</a>
+            <a href="#">系统设置</a>
+        </div>
+        
+        <div class="main-content">
+            <!-- 搜索区域 -->
+            <div class="search-section">
+                <h2>百度搜索分析</h2>
+                <form class="search-form" id="searchForm">
+                    <input type="text" id="keyword" name="keyword" placeholder="请输入搜索关键字或需求..." required>
+                    <button type="submit" id="searchBtn">
+                        <span id="btnText">搜索</span>
+                        <span id="btnLoading" class="loading" style="display: none;"></span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- 结果区域 -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+        <div class="results-header">
+            <div class="results-stats" id="resultsStats">共找到 X 条结果</div>
+            <button class="btn-save" id="saveBtn" onclick="saveSelectedResults()">保存选中结果</button>
+        </div>
+        <div class="action-buttons">
+            <button id="analyze-btn" class="btn btn-primary" onclick="analyzeData()">数据分析</button>
+            <button id="generate-report-btn" class="btn btn-success" onclick="generateReport()">生成PDF报告</button>
+        </div>
+        <ul class="results-list" id="resultsList">
+            <!-- 搜索结果将通过JavaScript动态添加 -->
+        </ul>
+    </div>
+        </div>
+    </div>
+    
+    <script>
+        // 搜索功能
+        document.getElementById('searchForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const keyword = document.getElementById('keyword').value.trim();
+            const searchBtn = document.getElementById('searchBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoading = document.getElementById('btnLoading');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsList = document.getElementById('resultsList');
+            const resultsStats = document.getElementById('resultsStats');
+            
+            if (!keyword) return;
+            
+            // 显示加载状态
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline-block';
+            searchBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ keyword: keyword })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert('搜索失败: ' + data.error);
+                    return;
+                }
+                
+                const results = data.result.search_results;
+                
+                // 显示结果
+                resultsSection.style.display = 'block';
+                resultsStats.textContent = `共找到 ${results.length} 条结果`;
+                
+                // 清空列表
+                resultsList.innerHTML = '';
+                
+                // 添加结果项
+                results.forEach((result, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'result-item';
+                    
+                    // 确定来源显示
+                    let sourceText = '';
+                    if (result.source === 'baidu') {
+                        sourceText = '<span style="color: #4caf50; font-size: 12px; margin-left: 10px;">[百度]</span>';
+                    } else if (result.source === 'yaan') {
+                        sourceText = '<span style="color: #2196f3; font-size: 12px; margin-left: 10px;">[雅安市政府]</span>';
+                    }
+                    
+                    li.innerHTML = `
+                        <div>
+                            <input type="checkbox" id="result-${index}" data-index="${index}">
+                            <label for="result-${index}">选择</label>
+                        </div>
+                        <div class="result-content">
+                            <div class="result-title">
+                                <a href="${result.link}" target="_blank">${result.title}</a>
+                                ${sourceText}
+                            </div>
+                            <div class="result-link">${result.link}</div>
+                            <div class="result-abstract">${result.abstract || '暂无摘要'}</div>
+                            ${result.cover_url ? `<img src="${result.cover_url}" class="result-cover" alt="封面">` : ''}
+                        </div>
+                    `;
+                    resultsList.appendChild(li);
+                });
+                
+            } catch (error) {
+                console.error('搜索出错:', error);
+                alert('搜索过程中发生错误，请稍后重试');
+            } finally {
+                // 恢复按钮状态
+                btnText.style.display = 'inline';
+                btnLoading.style.display = 'none';
+                searchBtn.disabled = false;
+            }
+        });
+        
+        // 保存选中结果
+        async function saveSelectedResults() {
+            const checkboxes = document.querySelectorAll('.result-item input[type="checkbox"]:checked');
+            if (checkboxes.length === 0) {
+                alert('请先选择要保存的结果');
+                return;
+            }
+            
+            const selectedIndices = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index));
+            
+            try {
+                const response = await fetch('/api/save_results', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ selected_indices: selectedIndices })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('保存成功！');
+                } else {
+                    alert('保存失败: ' + data.error);
+                }
+            } catch (error) {
+                console.error('保存出错:', error);
+                alert('保存过程中发生错误，请稍后重试');
+            }
+        }
+        
+        // 数据分析功能
+        async function analyzeData() {
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const originalText = analyzeBtn.innerHTML;
+            
+            try {
+                analyzeBtn.innerHTML = '分析中...';
+                analyzeBtn.disabled = true;
+                
+                const response = await fetch('/api/analyze_data', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // 显示分析结果
+                    let resultText = '数据分析结果:\n\n';
+                    data.results.forEach(result => {
+                        resultText += `- ${result}\n`;
+                    });
+                    
+                    resultText += '\n\n数据统计摘要:\n';
+                    resultText += `- 总搜索结果: ${data.summary.total_search_results}\n`;
+                    resultText += `- 唯一关键词: ${data.summary.unique_keywords}\n`;
+                    resultText += `- 唯一来源: ${data.summary.unique_sources}\n`;
+                    resultText += `- 深度抓取总数: ${data.summary.total_depth_crawls}\n`;
+                    resultText += `- 平均内容长度: ${Math.round(data.summary.avg_content_length)} 字符\n`;
+                    resultText += `- 平均图片数量: ${data.summary.avg_image_count.toFixed(1)} 张\n`;
+                    
+                    alert(resultText);
+                } else {
+                    alert('数据分析失败: ' + data.error);
+                }
+            } catch (error) {
+                console.error('数据分析出错:', error);
+                alert('数据分析过程中发生错误，请稍后重试');
+            } finally {
+                analyzeBtn.innerHTML = originalText;
+                analyzeBtn.disabled = false;
+            }
+        }
+        
+        // 生成PDF报告功能
+        async function generateReport() {
+            const reportBtn = document.getElementById('generate-report-btn');
+            const originalText = reportBtn.innerHTML;
+            
+            try {
+                reportBtn.innerHTML = '生成中...';
+                reportBtn.disabled = true;
+                
+                // 直接跳转到生成报告的API接口，触发文件下载
+                window.location.href = '/api/generate_report';
+            } catch (error) {
+                console.error('生成报告出错:', error);
+                alert('生成报告过程中发生错误，请稍后重试');
+            } finally {
+                reportBtn.innerHTML = originalText;
+                reportBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
